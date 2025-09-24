@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ApexPayTrading Dashboard</title>
+  <style>
+    body { margin:0; font-family: Arial, sans-serif; background:#0b0c10; color:#eee; }
+    header { background:#1f2833; padding:20px; text-align:center; }
+    header h1 { margin:0; color:#66fcf1; }
+    nav { background:#1f2833; padding:15px; display:flex; gap:10px; justify-content:center; }
+    nav button { background:#45a29e; color:#fff; border:none; padding:10px 15px; border-radius:4px; cursor:pointer; }
+    nav button:hover { background:#66fcf1; color:#000; }
+    section { padding:20px; }
+    table { width:100%; border-collapse:collapse; margin-top:10px; }
+    th, td { border:1px solid #444; padding:8px; text-align:left; }
+    th { background:#1f2833; }
+    .btn { background:#45a29e; color:#fff; padding:8px 12px; border:none; border-radius:4px; cursor:pointer; }
+    .btn:hover { background:#66fcf1; color:#000; }
+    .referral { margin-top:20px; padding:10px; background:#1f2833; border-radius:4px; }
+    .btc { margin-top:20px; padding:10px; background:#1f2833; border-radius:4px; text-align:center; }
+    .btc img { margin-top:10px; width:150px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ApexPayTrading Dashboard</h1>
+  </header>
+
+  <nav>
+    <button onclick="showSection('accounts')">Accounts</button>
+    <button onclick="showSection('transactions')">Transactions</button>
+    <button onclick="showSection('deposit')">Deposit</button>
+    <button onclick="showSection('referral')">Referral</button>
+    <button onclick="window.location.href='profile.html'">Company Profile</button>
+  </nav>
+
+  <section id="accounts" style="display:block;">
+    <h2>Accounts</h2>
+    <button class="btn" onclick="addAccount()">+ Add Account</button>
+    <table id="accountsTable">
+      <tr><th>Account Name</th><th>Balance (USD)</th><th>Action</th></tr>
+    </table>
+    <button class="btn" onclick="exportCSV('accountsTable')">Export Accounts CSV</button>
+  </section>
+
+  <section id="transactions" style="display:none;">
+    <h2>Transactions</h2>
+    <table id="transactionsTable">
+      <tr><th>Date</th><th>Account</th><th>Type</th><th>Amount (USD)</th></tr>
+    </table>
+    <button class="btn" onclick="exportCSV('transactionsTable')">Export Transactions CSV</button>
+  </section>
+
+  <section id="deposit" style="display:none;">
+    <h2>Deposit Bitcoin</h2>
+    <div class="btc">
+      <p>Send BTC to the address below:</p>
+      <p><strong>bc1qw7vkpf2zjql8apshhtnsmywkhll89s6xdg65p0</strong></p>
+      <img src="https://api.qrserver.com/v1/create-qr-code/?data=bc1qw7vkpf2zjql8apshhtnsmywkhll89s6xdg65p0&size=200x200" alt="BTC QR Code">
+    </div>
+  </section>
+
+  <section id="referral" style="display:none;">
+    <h2>Referral Program</h2>
+    <div class="referral">
+      <p>Your referral link:</p>
+      <input type="text" value="https://apexpaytrading.com/referral?code=12345" id="refLink" readonly style="width:100%; padding:5px;">
+      <button class="btn" onclick="copyReferral()">Copy Link</button>
+    </div>
+  </section>
+
+  <script>
+    function showSection(id) {
+      document.querySelectorAll('section').forEach(sec => sec.style.display = 'none');
+      document.getElementById(id).style.display = 'block';
+    }
+
+    function addAccount() {
+      const name = prompt('Enter account name:');
+      if (!name) return;
+      const balance = prompt('Enter balance (USD):');
+      const table = document.getElementById('accountsTable');
+      const row = table.insertRow();
+      row.insertCell(0).innerText = name;
+      row.insertCell(1).innerText = balance || 0;
+      const actions = row.insertCell(2);
+      const btn = document.createElement('button');
+      btn.innerText = 'Update Balance';
+      btn.className = 'btn';
+      btn.onclick = function() {
+        const newBalance = prompt('Enter new balance for ' + name + ':');
+        if (newBalance !== null) row.cells[1].innerText = newBalance;
+      };
+      actions.appendChild(btn);
+    }
+
+    function exportCSV(tableId) {
+      let csv = [];
+      const rows = document.querySelectorAll('#' + tableId + ' tr');
+      for (let i=0; i<rows.length; i++) {
+        const cols = rows[i].querySelectorAll('td, th');
+        let row = [];
+        for (let j=0; j<cols.length; j++) row.push(cols[j].innerText);
+        csv.push(row.join(','));
+      }
+      const csvFile = new Blob([csv.join('\n')], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(csvFile);
+      a.download = tableId + '.csv';
+      a.click();
+    }
+
+    function copyReferral() {
+      const copyText = document.getElementById('refLink');
+      copyText.select();
+      copyText.setSelectionRange(0, 99999);
+      navigator.clipboard.writeText(copyText.value);
+      alert('Referral link copied!');
+    }
+  </script>
+</body>
+</html>
